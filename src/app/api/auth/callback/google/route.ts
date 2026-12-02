@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { exchangeCodeForUser, APP_URL } from '@/lib/google-auth'
+import { setSessionCookie, encodeSession } from '@/lib/cookie-session'
 
 export async function GET(req: NextRequest) {
   const url = req.nextUrl
@@ -8,48 +9,43 @@ export async function GET(req: NextRequest) {
   const error = url.searchParams.get('error')
 
   if (error) {
-    return NextResponse.redirect(`${APP_URL}/?error=${error}`)
+    return NextResponse.redirect(`${APP_URL}/dashboard?error=${error}`)
   }
   if (!code || !state) {
-    return NextResponse.redirect(`${APP_URL}/?error=missing_params`)
+    return NextResponse.redirect(`${APP_URL}/dashboard?error=missing_params`)
   }
 
   // Verify state cookie
   const cookieState = req.cookies.get('oauth_state')?.value
   if (!cookieState || cookieState !== state) {
-    return NextResponse.redirect(`${APP_URL}/?error=state_mismatch`)
+    return NextResponse.redirect(`${APP_URL}/dashboard?error=state_mismatch`)
   }
 
-  // Determine secure flag from the request protocol.
-  const isHttps = req.nextUrl.protocol === 'https:'
+  // Determine secure flag from the request protocol (or forwarded proto).
+  const isHttps = req.nextUrl.protocol === 'https:' || req.headers.get('x-forwarded-proto') === 'https'
 
   try {
     const user = await exchangeCodeForUser(code)
 
     // Create session data
-    const sessionData = JSON.stringify({
+    const sessionData = {
       user,
       expires: Date.now() + 30 * 24 * 60 * 60 * 1000, // 30 days
-    })
-    const sessionB64 = btoa(encodeURIComponent(sessionData))
+    }
+    const sessionB64 = encodeSession(sessionData)
 
     // Redirect to home — URL will be cleaned by client-side useEffect
-    const res = NextResponse.redirect(`${APP_URL}/?auth=success&t=${Date.now()}`)
+    const res = NextResponse.redirect(`${APP_URL}/dashboard?auth=success&t=${Date.now()}`)
 
-    // Set session cookie — single cookie with correct secure flag
-    res.cookies.set('session', sessionB64, {
-      httpOnly: false,
-      secure: isHttps,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60,
-      path: '/',
-    })
+    // Set session cookie with correct attributes for the environment
+    // (SameSite=None; Secure on HTTPS for cross-site iframe support).
+    setSessionCookie(res, sessionB64, req)
 
     // Clear oauth_state cookie with matching attributes
     res.cookies.set('oauth_state', '', {
       httpOnly: true,
       secure: isHttps,
-      sameSite: 'lax',
+      sameSite: isHttps ? 'none' : 'lax',
       maxAge: 0,
       path: '/',
     })
@@ -57,6 +53,6 @@ export async function GET(req: NextRequest) {
     return res
   } catch (e) {
     console.error('OAuth callback error:', e)
-    return NextResponse.redirect(`${APP_URL}/?error=callback_failed`)
+    return NextResponse.redirect(`${APP_URL}/dashboard?error=callback_failed`)
   }
 }

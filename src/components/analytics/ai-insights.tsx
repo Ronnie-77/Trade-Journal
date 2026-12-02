@@ -62,23 +62,35 @@ export function AIInsights({ trades }: { trades: Trade[] }) {
 
     // 3. Most profitable instrument
     const instruments = byInstrument(trades)
-    if (instruments.length > 0 && instruments[0].net > 0) {
+    const topInstrument = instruments[0]
+    if (
+      topInstrument &&
+      topInstrument.net > 0 &&
+      topInstrument.symbol &&
+      topInstrument.symbol !== 'Unspecified'
+    ) {
       list.push({
         type: 'positive',
         icon: Target,
-        title: `Top instrument: ${instruments[0].symbol}`,
-        detail: `${instruments[0].net > 0 ? '+' : ''}$${instruments[0].net.toFixed(2)} net from ${instruments[0].trades} trades. Profit factor: ${isFinite(instruments[0].profitFactor) ? instruments[0].profitFactor.toFixed(2) : '∞'}.`,
+        title: `Top instrument: ${topInstrument.symbol}`,
+        detail: `${topInstrument.net > 0 ? '+' : ''}$${topInstrument.net.toFixed(2)} net from ${topInstrument.trades} trades. Profit factor: ${isFinite(topInstrument.profitFactor) ? topInstrument.profitFactor.toFixed(2) : '∞'}.`,
       })
     }
 
     // 4. Best strategy
     const strategies = byStrategy(trades)
-    if (strategies.length > 0 && strategies[0].net > 0) {
+    const topStrategy = strategies[0]
+    if (
+      topStrategy &&
+      topStrategy.net > 0 &&
+      topStrategy.strategy &&
+      topStrategy.strategy !== 'Unspecified'
+    ) {
       list.push({
         type: 'positive',
         icon: Zap,
-        title: `"${strategies[0].strategy}" is working well`,
-        detail: `${strategies[0].net > 0 ? '+' : ''}$${strategies[0].net.toFixed(2)} net with ${strategies[0].winRate.toFixed(0)}% win rate. Keep using this setup.`,
+        title: `"${topStrategy.strategy}" is working well`,
+        detail: `${topStrategy.net > 0 ? '+' : ''}$${topStrategy.net.toFixed(2)} net with ${topStrategy.winRate.toFixed(0)}% win rate. Keep using this setup.`,
       })
     }
 
@@ -168,15 +180,39 @@ export function AIInsights({ trades }: { trades: Trade[] }) {
     return list
   }, [trades])
 
+  // Show first 4 by default; expand to show all. Hook must run before the
+  // early return so React's rules-of-hooks order stays stable across renders.
+  const [expanded, setExpanded] = React.useState(false)
+
   if (insights.length === 0) {
     return null
   }
 
+  const visibleInsights = expanded ? insights : insights.slice(0, 4)
+
+  // Token-based row styles. Positive → win tint + green left border,
+  // warning/negative/neutral → be tint + amber left border.
   const typeStyles = {
-    positive: { icon: 'text-emerald-500', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20' },
-    negative: { icon: 'text-rose-500', bg: 'bg-rose-500/5', border: 'border-rose-500/20' },
-    warning: { icon: 'text-amber-500', bg: 'bg-amber-500/5', border: 'border-amber-500/20' },
-    neutral: { icon: 'text-primary', bg: 'bg-muted/20', border: 'border-border/40' },
+    positive: {
+      icon: 'text-[var(--win)]',
+      bg: 'bg-[var(--win-bg)]',
+      border: 'border-l-4 border-[var(--win)]',
+    },
+    negative: {
+      icon: 'text-[var(--loss)]',
+      bg: 'bg-[var(--be-bg)]',
+      border: 'border-l-4 border-[var(--be)]',
+    },
+    warning: {
+      icon: 'text-[var(--be)]',
+      bg: 'bg-[var(--be-bg)]',
+      border: 'border-l-4 border-[var(--be)]',
+    },
+    neutral: {
+      icon: 'text-[var(--be)]',
+      bg: 'bg-[var(--be-bg)]',
+      border: 'border-l-4 border-[var(--be)]',
+    },
   }
 
   return (
@@ -187,39 +223,49 @@ export function AIInsights({ trades }: { trades: Trade[] }) {
       transition={{ duration: 0.4 }}
       className="mb-6"
     >
-      <Card className="border-border/60">
+      <Card className="border-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Brain className="h-4 w-4 text-primary" />
             AI Insights
           </CardTitle>
-          <CardDescription>
-            Pattern analysis from your trading data — {insights.length} insights found
-          </CardDescription>
+          <CardDescription>{insights.length} insights found</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2.5">
-          {insights.map((insight, i) => {
+          {visibleInsights.map((insight, i) => {
             const style = typeStyles[insight.type]
             return (
               <div
                 key={i}
                 className={cn(
-                  'flex items-start gap-3 rounded-lg border px-4 py-3',
-                  style.bg, style.border
+                  'flex items-start gap-3 rounded-lg px-4 py-3',
+                  style.bg,
+                  style.border
                 )}
               >
-                <insight.icon className={cn('mt-0.5 h-4 w-4 flex-shrink-0', style.icon)} />
+                <insight.icon
+                  className={cn('mt-0.5 h-4 w-4 flex-shrink-0', style.icon)}
+                />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-foreground">
+                  <div className="text-sm font-semibold text-[var(--foreground)]">
                     {insight.title}
                   </div>
-                  <div className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                  <div className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     {insight.detail}
                   </div>
                 </div>
               </div>
             )
           })}
+          {insights.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-1 text-xs text-muted-foreground transition-colors hover:text-[var(--foreground)]"
+            >
+              {expanded ? 'Show less' : `Show all ${insights.length}`}
+            </button>
+          )}
         </CardContent>
       </Card>
     </motion.div>

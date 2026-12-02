@@ -1,52 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 
 /**
- * Middleware — handles auth routing:
+ * Middleware — DISABLED redirects.
  *
- *   /              → if session cookie exists & valid → redirect to /dashboard
- *                    otherwise → show landing page (public)
- *   /dashboard     → if no session → redirect to /login
- *                    otherwise → show dashboard
- *   /login, /signup → if session exists → redirect to /dashboard
- *                     otherwise → show auth page
- *   /privacy-policy.html, /terms-of-service.html, etc. → always public
+ * Previously this middleware redirected:
+ *   /dashboard (no session) → /login
+ *   /login (has session) → /dashboard
+ *
+ * In the preview panel (cross-site iframe), the session cookie may not
+ * be sent with the HTTP request even when it exists in document.cookie.
+ * This caused ERR_TOO_MANY_REDIRECTS loops between /dashboard and /login.
+ *
+ * Now the middleware is a no-op — all auth routing is handled CLIENT-SIDE
+ * by the pages themselves (they read document.cookie which always works
+ * in iframes):
+ *   - Dashboard page: if no session → window.location.href = '/login'
+ *   - Login page: demo/email login sets cookie + redirects to /dashboard
+ *
+ * The middleware file is kept (empty matcher) so Next.js doesn't warn
+ * about a missing middleware export, but it does nothing.
  */
-export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl
-  const sessionCookie = req.cookies.get('session')?.value
-
-  // Check if session is valid
-  let hasValidSession = false
-  if (sessionCookie) {
-    try {
-      const decoded = decodeURIComponent(atob(sessionCookie))
-      const data = JSON.parse(decoded)
-      if (data.expires && data.expires > Date.now()) {
-        hasValidSession = true
-      }
-    } catch {
-      hasValidSession = false
-    }
-  }
-
-  // If logged in and visiting / (landing) → redirect to /dashboard
-  if (pathname === '/' && hasValidSession) {
-    return NextResponse.redirect(new URL('/dashboard', req.url))
-  }
-
-  // If logged in and visiting /login or /signup → redirect to /dashboard
-  if ((pathname === '/login' || pathname === '/signup') && hasValidSession) {
-    return NextResponse.redirect(new URL('/dashboard', req.url))
-  }
-
-  // If NOT logged in and visiting /dashboard → redirect to /login
-  if (pathname.startsWith('/dashboard') && !hasValidSession) {
-    return NextResponse.redirect(new URL('/login', req.url))
-  }
-
+export function middleware() {
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: ['/', '/dashboard/:path*', '/login', '/signup'],
+  matcher: [],
 }

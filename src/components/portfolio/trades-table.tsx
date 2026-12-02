@@ -2,44 +2,24 @@
 
 import * as React from 'react'
 import {
-  Trash2,
-  Pencil,
-  ArrowDownUp,
-  Loader2,
-  Inbox,
-  ImageIcon,
-  ExternalLink,
+  Trash2, Pencil, ArrowDownUp, Loader2, Inbox, ImageIcon, ExternalLink,
+  Download, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
 } from '@/components/ui/tooltip'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
+  AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+  Popover, PopoverContent, PopoverTrigger,
 } from '@/components/ui/popover'
 import { useDeleteTrade } from '@/hooks/use-trades'
 import { type Trade } from '@/lib/trade-types'
@@ -71,17 +51,16 @@ function fmtMoney(n: number): string {
 }
 
 const sideBadge: Record<string, string> = {
-  BUY: 'bg-[var(--j-win-bg)] text-[var(--j-win)]',
-  SELL: 'bg-[var(--j-loss-bg)] text-[var(--j-loss)]',
+  BUY: 'bg-[var(--win-bg)] text-[var(--win)]',
+  SELL: 'bg-[var(--loss-bg)] text-[var(--loss)]',
 }
 
 const resultBadge: Record<string, string> = {
-  TP: 'bg-[var(--j-win-bg)] text-[var(--j-win)]',
-  SL: 'bg-[var(--j-loss-bg)] text-[var(--j-loss)]',
-  BE: 'bg-[var(--j-be-bg)] text-[var(--j-be)]',
+  TP: 'bg-[var(--win-bg)] text-[var(--win)]',
+  SL: 'bg-[var(--loss-bg)] text-[var(--loss)]',
+  BE: 'bg-[var(--be-bg)] text-[var(--be)]',
 }
 
-// Human-readable labels for result codes
 const resultLabel: Record<string, string> = {
   TP: 'Win',
   SL: 'Loss',
@@ -91,15 +70,10 @@ const resultLabel: Record<string, string> = {
 /* ── Comment cell — Tooltip on desktop (hover), Popover on mobile (tap) ── */
 function CommentCell({ comment }: { comment: string }) {
   const [isTouch, setIsTouch] = React.useState(false)
-
   React.useEffect(() => {
-    setIsTouch(
-      'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0
-    )
+    setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0)
   }, [])
 
-  // Short comments fit in one line — no need for tooltip/popover
   if (comment.length <= 50) {
     return (
       <span className="max-w-full truncate text-center text-xs text-muted-foreground">
@@ -108,7 +82,6 @@ function CommentCell({ comment }: { comment: string }) {
     )
   }
 
-  // Desktop: Tooltip on hover
   if (!isTouch) {
     return (
       <TooltipProvider>
@@ -126,7 +99,6 @@ function CommentCell({ comment }: { comment: string }) {
     )
   }
 
-  // Mobile: Popover on tap
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -134,13 +106,7 @@ function CommentCell({ comment }: { comment: string }) {
           {comment}
         </span>
       </PopoverTrigger>
-      <PopoverContent
-        side="top"
-        align="center"
-        sideOffset={8}
-        collisionPadding={16}
-        className="max-w-xs whitespace-normal break-words text-xs z-[200]"
-      >
+      <PopoverContent side="top" align="center" sideOffset={8} collisionPadding={16} className="max-w-xs whitespace-normal break-words text-xs z-[200]">
         {comment}
       </PopoverContent>
     </Popover>
@@ -148,19 +114,9 @@ function CommentCell({ comment }: { comment: string }) {
 }
 
 function SortHeader({
-  k,
-  label,
-  sortKey,
-  sortDir,
-  onToggle,
-  className,
+  k, label, sortKey, sortDir, onToggle, className,
 }: {
-  k: SortKey
-  label: string
-  sortKey: SortKey
-  sortDir: 'asc' | 'desc'
-  onToggle: (k: SortKey) => void
-  className?: string
+  k: SortKey; label: string; sortKey: SortKey; sortDir: 'asc' | 'desc'; onToggle: (k: SortKey) => void; className?: string
 }) {
   return (
     <TableHead className={className}>
@@ -169,27 +125,28 @@ function SortHeader({
         className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wide hover:text-foreground"
       >
         {label}
-        <ArrowDownUp
-          className={cn(
-            'h-3 w-3 transition-opacity',
-            sortKey === k ? 'opacity-100 text-primary' : 'opacity-30'
-          )}
-        />
+        <ArrowDownUp className={cn('h-3 w-3 transition-opacity', sortKey === k ? 'opacity-100 text-primary' : 'opacity-30')} />
       </button>
     </TableHead>
   )
 }
+
+const PER_PAGE_OPTIONS = [10, 20, 50]
 
 export function TradesTable({ trades }: { trades: Trade[] }) {
   const { toast } = useToast()
   const del = useDeleteTrade()
   const [sortKey, setSortKey] = React.useState<SortKey>('date')
   const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>('desc')
-
-  // edit dialog state
   const [editTrade, setEditTrade] = React.useState<Trade | null>(null)
-  // image modal state
   const [imageState, setImageState] = React.useState<{ src: string; title: string } | null>(null)
+
+  // Row selection state
+  const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set())
+  // Pagination state
+  const [page, setPage] = React.useState(1)
+  const [perPage, setPerPage] = React.useState(10)
+  const [goToPage, setGoToPage] = React.useState('')
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) {
@@ -239,20 +196,116 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
     return arr
   }, [trades, sortKey, sortDir])
 
+  // Reset to page 1 when data changes (filters/sort).
+  React.useEffect(() => { setPage(1) }, [trades, sortKey, sortDir])
+
+  // Clean up selection when trades change (deleted/filtered).
+  React.useEffect(() => {
+    setSelectedIds((prev) => {
+      const ids = new Set(trades.map((t) => t.id))
+      const next = new Set<string>()
+      prev.forEach((id) => { if (ids.has(id)) next.add(id) })
+      return next.size === prev.size ? prev : next
+    })
+  }, [trades])
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / perPage))
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * perPage
+  const pageTrades = sorted.slice(pageStart, pageStart + perPage)
+
+  const allOnPageSelected = pageTrades.length > 0 && pageTrades.every((t) => selectedIds.has(t.id))
+  const someOnPageSelected = pageTrades.some((t) => selectedIds.has(t.id))
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleSelectAllOnPage = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (allOnPageSelected) {
+        pageTrades.forEach((t) => next.delete(t.id))
+      } else {
+        pageTrades.forEach((t) => next.add(t.id))
+      }
+      return next
+    })
+  }
+
+  const clearSelection = () => setSelectedIds(new Set())
+
   const handleDelete = async (id: string) => {
     try {
       await del.mutateAsync(id)
       toast({ title: 'Trade deleted' })
     } catch (e) {
-      toast({
-        title: 'Delete failed',
-        description: e instanceof Error ? e.message : 'Unknown error',
-        variant: 'destructive',
-      })
+      toast({ title: 'Delete failed', description: e instanceof Error ? e.message : 'Unknown error', variant: 'destructive' })
     }
   }
 
-  const net = sorted.reduce((s, t) => s + t.amount, 0)
+  const handleBulkDelete = async () => {
+    const ids = Array.from(selectedIds)
+    let ok = 0
+    let fail = 0
+    for (const id of ids) {
+      try {
+        await del.mutateAsync(id)
+        ok++
+      } catch {
+        fail++
+      }
+    }
+    clearSelection()
+    if (fail === 0) {
+      toast({ title: `${ok} trade${ok === 1 ? '' : 's'} deleted` })
+    } else {
+      toast({ title: `${ok} deleted, ${fail} failed`, variant: 'destructive' })
+    }
+  }
+
+  const handleBulkExport = () => {
+    const selected = sorted.filter((t) => selectedIds.has(t.id))
+    const headers = ['Date', 'Time', 'Instrument', 'Side', 'Result', 'Amount', 'Lot', 'Strategy', 'Comment']
+    const rows = selected.map((t) => [
+      fmtDate(t.tradeAt), fmtTime(t.tradeAt), t.instrument, t.side, t.result,
+      t.amount.toFixed(2), t.lotSize ?? '', t.strategy ?? '', (t.comment || '').replace(/"/g, '""'),
+    ])
+    const csv = [headers, ...rows].map((r) => r.map((c) => `"${c}"`).join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `selected-trades-${Date.now()}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleGoToPage = () => {
+    const n = parseInt(goToPage, 10)
+    if (!isNaN(n) && n >= 1 && n <= totalPages) {
+      setPage(n)
+      setGoToPage('')
+    }
+  }
+
+  // Page number array with ellipsis
+  const pageNumbers: (number | '…')[] = React.useMemo(() => {
+    const total = totalPages
+    const cur = currentPage
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+    const pages: (number | '…')[] = [1]
+    if (cur > 3) pages.push('…')
+    for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) pages.push(i)
+    if (cur < total - 2) pages.push('…')
+    pages.push(total)
+    return pages
+  }, [currentPage, totalPages])
 
   if (trades.length === 0) {
     return (
@@ -287,200 +340,315 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
         />
       )}
 
-      {/* Summary bar ABOVE the table */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-4 py-2.5 shadow-sm">
-        <div className="flex items-baseline gap-2">
-          <span className="text-sm font-bold text-foreground">
-            {sorted.length}
-          </span>
-          <span className="text-xs font-medium text-muted-foreground">
-            trade{sorted.length === 1 ? '' : 's'}
-          </span>
-        </div>
-        <div className="flex items-baseline gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            Net
-          </span>
-          <span
-            className={cn(
-              'font-mono text-base font-bold',
-              net > 0 ? 'text-[var(--j-win)]' : net < 0 ? 'text-[var(--j-loss)]' : 'text-[var(--j-mute)]'
-            )}
-          >
-            {fmtMoney(net)}
-          </span>
-        </div>
-      </div>
-
       {/* Table */}
       <div className="overflow-hidden">
         <div className="scroll-gold max-h-[40rem] overflow-auto">
-          <Table style={{ tableLayout: 'fixed', width: '100%', minWidth: '700px' }}>
+          <Table style={{ tableLayout: 'fixed', width: '100%', minWidth: '780px' }}>
             <TableHeader className="sticky top-0 z-10 bg-muted/40">
               <TableRow className="border-border hover:bg-transparent">
+                {/* Checkbox header — select all on page */}
+                <TableHead className="w-[40px] pl-4">
+                  <Checkbox
+                    checked={allOnPageSelected ? true : someOnPageSelected ? 'indeterminate' : false}
+                    onCheckedChange={toggleSelectAllOnPage}
+                    aria-label="Select all on page"
+                  />
+                </TableHead>
                 <SortHeader k="date" label="Date" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[110px]" />
                 <SortHeader k="time" label="Time" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[55px]" />
                 <SortHeader k="instrument" label="Instrument" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px]" />
                 <SortHeader k="lotSize" label="Lot" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[50px] text-right" />
-                <SortHeader k="side" label="Side" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[50px]" />
-                <SortHeader k="result" label="Result" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[50px]" />
-                <SortHeader k="amount" label="Amount" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[70px] text-right" />
+                <SortHeader k="side" label="Side" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[60px]" />
+                <SortHeader k="result" label="Result" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px]" />
+                <SortHeader k="amount" label="Amount" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px] text-right" />
                 <TableHead className="w-[100px]">Comment</TableHead>
                 <TableHead className="w-[70px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sorted.map((t) => (
-                <TableRow key={t.id} className="border-border/40">
-                  <TableCell className="font-mono text-xs">
-                    {fmtDate(t.tradeAt)}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
-                    {fmtTime(t.tradeAt)}
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {t.instrument ? (
-                      <span className="font-medium text-foreground">{t.instrument}</span>
-                    ) : (
-                      <span className="text-muted-foreground/40">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right font-mono text-xs text-muted-foreground">
-                    {t.lotSize != null ? t.lotSize : <span className="text-muted-foreground/40">—</span>}
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                        sideBadge[t.side]
-                      )}
-                    >
-                      {t.side}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                        resultBadge[t.result]
-                      )}
-                    >
-                      {resultLabel[t.result] ?? t.result}
-                    </span>
-                  </TableCell>
-                  <TableCell
+              {pageTrades.map((t) => {
+                const selected = selectedIds.has(t.id)
+                return (
+                  <TableRow
+                    key={t.id}
                     className={cn(
-                      'text-right font-mono text-sm font-semibold',
-                      t.amount > 0
-                        ? 'text-[var(--j-win)]'
-                        : t.amount < 0
-                        ? 'text-[var(--j-loss)]'
-                        : 'text-[var(--j-mute)]'
+                      'border-border transition-colors',
+                      selected ? 'bg-accent' : 'hover:bg-muted/30'
                     )}
                   >
-                    {fmtMoney(t.amount)}
-                  </TableCell>
-                  <TableCell className="overflow-hidden">
-                    <div className="flex flex-col items-center gap-1">
-                      {t.comment ? (
-                        <CommentCell comment={t.comment} />
+                    {/* Checkbox cell */}
+                    <TableCell className="pl-4">
+                      <Checkbox
+                        checked={selected}
+                        onCheckedChange={() => toggleSelect(t.id)}
+                        aria-label={`Select trade ${t.instrument}`}
+                      />
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{fmtDate(t.tradeAt)}</TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">{fmtTime(t.tradeAt)}</TableCell>
+                    <TableCell className="text-xs">
+                      {t.instrument ? (
+                        <span className="font-medium text-foreground">{t.instrument}</span>
                       ) : (
-                        <span className="text-xs text-muted-foreground/40">—</span>
+                        <span className="text-muted-foreground/40">—</span>
                       )}
-
-                      {/* Screenshot display */}
-                      {t.imageUrl && (
-                        t.imageKind === 'link' ? (
-                          <a
-                            href={t.imageUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex w-fit items-center gap-1 rounded-md border border-border/50 bg-background px-1.5 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
-                          >
-                            <ExternalLink className="h-2.5 w-2.5" />
-                            screenshot
-                          </a>
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs text-muted-foreground">
+                      {t.lotSize != null ? t.lotSize : <span className="text-muted-foreground/40">—</span>}
+                    </TableCell>
+                    <TableCell>
+                      <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold', sideBadge[t.side])}>
+                        {t.side}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold', resultBadge[t.result])}>
+                        {resultLabel[t.result] ?? t.result}
+                      </span>
+                    </TableCell>
+                    <TableCell
+                      className={cn(
+                        'text-right font-mono text-sm font-semibold',
+                        t.amount > 0 ? 'text-[var(--win)]' : t.amount < 0 ? 'text-[var(--loss)]' : 'text-muted-foreground'
+                      )}
+                    >
+                      {fmtMoney(t.amount)}
+                    </TableCell>
+                    <TableCell className="overflow-hidden">
+                      <div className="flex flex-col items-center gap-1">
+                        {t.comment ? (
+                          <CommentCell comment={t.comment} />
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setImageState({
-                                src: t.imageUrl!,
-                                title: `${t.side} ${t.result} · ${fmtDate(t.tradeAt)} ${fmtTime(t.tradeAt)}`,
-                              })
-                            }
-                            className="inline-flex w-fit items-center gap-1 rounded-md border border-border/50 bg-background px-1.5 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
-                          >
-                            <ImageIcon className="h-2.5 w-2.5" />
-                            View Image
-                          </button>
-                        )
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-center gap-0.5">
-                      {/* EDIT (pen) — left of delete */}
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-primary"
-                              aria-label="Edit trade"
-                              onClick={() => setEditTrade(t)}
+                          <span className="text-xs text-muted-foreground/40">—</span>
+                        )}
+                        {t.imageUrl && (
+                          t.imageKind === 'link' ? (
+                            <a
+                              href={t.imageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex w-fit items-center gap-1 rounded-md border border-border/50 bg-background px-1.5 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
                             >
-                              <Pencil className="h-3.5 w-3.5" />
+                              <ExternalLink className="h-2.5 w-2.5" />
+                              screenshot
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setImageState({ src: t.imageUrl!, title: `${t.side} ${t.result} · ${fmtDate(t.tradeAt)} ${fmtTime(t.tradeAt)}` })}
+                              className="inline-flex w-fit items-center gap-1 rounded-md border border-border/50 bg-background px-1.5 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
+                            >
+                              <ImageIcon className="h-2.5 w-2.5" />
+                              View Image
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-center gap-0.5">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary" aria-label="Edit trade" onClick={() => setEditTrade(t)}>
+                                <Pencil className="h-3.5 w-3.5" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Edit</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" aria-label="Delete trade">
+                              {del.isPending && del.variables === t.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
                             </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Edit</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-
-                      {/* DELETE */}
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-rose-500"
-                            aria-label="Delete trade"
-                          >
-                            {del.isPending && del.variables === t.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-3.5 w-3.5" />
-                            )}
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete this trade?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              {t.side} · {t.result} · {fmtDate(t.tradeAt)}{' '}
-                              {fmtTime(t.tradeAt)} — this cannot be undone.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(t.id)}
-                              className="bg-rose-500 text-white hover:bg-rose-600"
-                            >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete this trade?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {t.side} · {t.result} · {fmtDate(t.tradeAt)} {fmtTime(t.tradeAt)} — this cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDelete(t.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+          {/* Left: per-page selector */}
+          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+            <span>Showing per page</span>
+            <select
+              value={perPage}
+              onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1) }}
+              className="h-8 rounded-lg border border-border bg-card px-2 text-[13px] text-foreground outline-none"
+            >
+              {PER_PAGE_OPTIONS.map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Center: page numbers */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setPage(1)}
+              disabled={currentPage <= 1}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent"
+              aria-label="First page"
+            >
+              <ChevronsLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage <= 1}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent"
+              aria-label="Previous page"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            {pageNumbers.map((pn, i) =>
+              pn === '…' ? (
+                <span key={`e${i}`} className="px-2 text-[13px] text-muted-foreground">…</span>
+              ) : (
+                <button
+                  key={pn}
+                  type="button"
+                  onClick={() => setPage(pn)}
+                  className={cn(
+                    'flex h-8 min-w-[32px] items-center justify-center rounded-lg px-2 text-[13px] font-medium transition-colors',
+                    pn === currentPage
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  )}
+                >
+                  {pn}
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent"
+              aria-label="Next page"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage(totalPages)}
+              disabled={currentPage >= totalPages}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent"
+              aria-label="Last page"
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Right: go to page */}
+          {totalPages > 1 && (
+            <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
+              <span>Go to page</span>
+              <input
+                type="number"
+                min={1}
+                max={totalPages}
+                value={goToPage}
+                onChange={(e) => setGoToPage(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleGoToPage() }}
+                className="h-8 w-16 rounded-lg border border-border bg-card px-2 text-[13px] text-foreground outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleGoToPage}
+                className="flex h-8 items-center rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                Go
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Floating bulk action bar — slide-up when >=1 selected */}
+      {selectedIds.size > 0 && (
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-popover px-3 py-2.5 shadow-lg">
+            <span className="px-1 text-[13px] font-medium text-foreground">
+              {selectedIds.size} Selected
+            </span>
+            <div className="h-5 w-px bg-border" />
+            <button
+              type="button"
+              onClick={handleBulkExport}
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+            </button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  type="button"
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-destructive px-3 text-[13px] font-medium text-destructive-foreground transition-opacity hover:opacity-90"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete {selectedIds.size} trade{selectedIds.size === 1 ? '' : 's'}?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete {selectedIds.size} selected trade{selectedIds.size === 1 ? '' : 's'}. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleBulkDelete}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Delete all
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <button
+              type="button"
+              onClick={clearSelection}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Clear selection"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </>
   )
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
+import { setSessionCookie, encodeSession } from '@/lib/cookie-session'
 
 export async function POST(req: NextRequest) {
   let body: { email?: string; password?: string }
@@ -41,7 +42,6 @@ export async function POST(req: NextRequest) {
     }
 
     // Create session
-    const isHttps = req.nextUrl.protocol === 'https:'
     const sessionData = {
       user: {
         id: user.id,
@@ -56,14 +56,8 @@ export async function POST(req: NextRequest) {
       ok: true,
       user: sessionData.user,
     })
-    const sessionB64 = btoa(encodeURIComponent(JSON.stringify(sessionData)))
-    res.cookies.set('session', sessionB64, {
-      httpOnly: false,
-      secure: isHttps,
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60,
-      path: '/',
-    })
+    const sessionB64 = encodeSession(sessionData)
+    setSessionCookie(res, sessionB64, req)
 
     return res
   } catch (e) {

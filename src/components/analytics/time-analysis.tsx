@@ -33,7 +33,7 @@ const tooltipStyle = {
   backgroundColor: 'rgba(248, 248, 250, 0.97)',
   border: '1px solid rgba(0, 0, 0, 0.08)',
   borderRadius: '0.5rem',
-  color: '#18181b',
+  color: 'var(--foreground)',
   fontSize: '12px',
   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
 }

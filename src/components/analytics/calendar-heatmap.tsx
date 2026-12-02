@@ -92,30 +92,38 @@ export function CalendarHeatmap({ trades }: { trades: Trade[] }) {
   const redDays = cells.filter((c) => c.net < 0).length
   const totalNet = cells.reduce((s, c) => s + c.net, 0)
 
-  function getColor(net: number, trades: number) {
-    if (trades === 0) return 'bg-muted/30'
+  // Returns a CSS color string (token-based) for a day cell.
+  // Profit → var(--win) tinted by intensity, Loss → var(--loss) tinted,
+  // No-trade → var(--border) for an empty/muted look.
+  function getColor(net: number, trades: number): string {
+    if (trades === 0) return 'color-mix(in srgb, var(--border) 55%, transparent)'
     const intensity = Math.min(1, Math.abs(net) / maxAbs)
     if (net > 0) {
-      if (intensity > 0.66) return 'bg-emerald-500'
-      if (intensity > 0.33) return 'bg-emerald-500/70'
-      return 'bg-emerald-500/40'
+      const pct = 30 + intensity * 50 // 30% → 80%
+      return `color-mix(in srgb, var(--win) ${pct}%, transparent)`
     }
     if (net < 0) {
-      if (intensity > 0.66) return 'bg-rose-500'
-      if (intensity > 0.33) return 'bg-rose-500/70'
-      return 'bg-rose-500/40'
+      const pct = 30 + intensity * 50
+      return `color-mix(in srgb, var(--loss) ${pct}%, transparent)`
     }
-    return 'bg-muted/40'
+    return 'color-mix(in srgb, var(--muted) 40%, transparent)'
   }
 
-  // Month labels
+  // Month labels — positioned at the first week column of each new month.
+  // Only emit a label if there's >= 3 weeks of horizontal spacing since the
+  // previous label, otherwise adjacent labels visually merge (e.g. "MayJun").
   const monthLabels = React.useMemo(() => {
     const labels: { label: string; col: number }[] = []
     let lastMonth = -1
+    let lastLabeledCol = -10
     weeks.forEach((week, col) => {
       const firstDay = week[0]
-      if (firstDay && firstDay.month !== lastMonth) {
-        labels.push({ label: MONTH_LABELS[firstDay.month], col })
+      if (!firstDay) return
+      if (firstDay.month !== lastMonth) {
+        if (labels.length === 0 || col - lastLabeledCol >= 3) {
+          labels.push({ label: MONTH_LABELS[firstDay.month], col })
+          lastLabeledCol = col
+        }
         lastMonth = firstDay.month
       }
     })
@@ -130,7 +138,7 @@ export function CalendarHeatmap({ trades }: { trades: Trade[] }) {
       transition={{ duration: 0.4 }}
       className="mb-6"
     >
-      <Card className="border-border/60">
+      <Card className="border-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <CalendarDays className="h-4 w-4 text-primary" />
@@ -138,85 +146,116 @@ export function CalendarHeatmap({ trades }: { trades: Trade[] }) {
           </CardTitle>
           <CardDescription>
             Last 6 months · {greenDays} green · {redDays} red · Total{' '}
-            <span className={totalNet >= 0 ? 'text-emerald-500' : 'text-rose-500'}>
+            <span className={totalNet >= 0 ? 'text-[var(--win)]' : 'text-[var(--loss)]'}>
               {fmtMoney(totalNet)}
             </span>
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Calendar grid */}
-          <div className="overflow-x-auto">
-            <div className="inline-flex flex-col gap-1">
-              {/* Month labels row */}
-              <div className="flex gap-[3px] pl-8">
-                {weeks.map((_, col) => {
-                  const label = monthLabels.find((m) => m.col === col)
-                  return (
-                    <div
-                      key={col}
-                      className="w-[14px] text-[9px] text-muted-foreground text-center"
-                    >
-                      {label ? label.label : ''}
-                    </div>
-                  )
-                })}
-              </div>
+          {/* Calendar grid — fills the full card width.
+              CSS grid: first column is the weekday-label gutter, then one
+              1fr column per week so the weeks spread across the container. */}
+          <div className="w-full">
+            <div
+              className="grid gap-[3px]"
+              style={{
+                gridTemplateColumns: `1.5rem repeat(${weeks.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {/* Row 1: month labels (corner gutter cell left empty) */}
+              <div />
+              {weeks.map((_, col) => {
+                const label = monthLabels.find((m) => m.col === col)
+                return (
+                  <div
+                    key={col}
+                    className="overflow-visible whitespace-nowrap text-left text-[9px] text-muted-foreground"
+                  >
+                    {label ? label.label : ''}
+                  </div>
+                )
+              })}
 
-              {/* Weeks + weekday labels */}
-              <div className="flex gap-[3px]">
-                {/* Weekday labels */}
-                <div className="flex flex-col gap-[3px]">
-                  {WEEKDAY_LABELS.map((day, i) => (
-                    <div
-                      key={i}
-                      className={cn(
-                        'h-[14px] text-[9px] text-muted-foreground flex items-center',
-                        i % 2 === 0 ? 'opacity-70' : 'opacity-0'
-                      )}
-                    >
-                      {day}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Calendar cells */}
-                {weeks.map((week, col) => (
-                  <div key={col} className="flex flex-col gap-[3px]">
-                    {week.map((cell) => (
+              {/* Rows 2-8: weekday label + one cell per week for that weekday */}
+              {WEEKDAY_LABELS.map((day, i) => (
+                <React.Fragment key={i}>
+                  <div
+                    className={cn(
+                      'flex items-center text-[9px] text-muted-foreground',
+                      i % 2 === 0 ? 'opacity-70' : 'opacity-0'
+                    )}
+                  >
+                    {day}
+                  </div>
+                  {weeks.map((week, col) => {
+                    const cell = week[i]
+                    if (!cell) {
+                      return (
+                        <div
+                          key={col}
+                          className="aspect-square rounded-[2px] bg-[color-mix(in_srgb,var(--muted)_25%,transparent)]"
+                        />
+                      )
+                    }
+                    return (
                       <div
                         key={cell.date}
-                        className={cn(
-                          'h-[14px] w-[14px] rounded-[2px] transition-all hover:scale-125 hover:z-10 hover:ring-1 hover:ring-border cursor-pointer',
-                          getColor(cell.net, cell.trades)
-                        )}
-                        title={`${cell.date}: ${cell.trades} trades, ${fmtMoney(cell.net)}`}
+                        style={{
+                          backgroundColor: getColor(cell.net, cell.trades),
+                        }}
+                        className="aspect-square cursor-pointer rounded-[2px] transition-transform hover:z-10 hover:scale-125 hover:ring-1 hover:ring-border"
+                        title={`${cell.date} · ${fmtMoney(cell.net)} · ${cell.trades} trades`}
                       />
-                    ))}
-                  </div>
-                ))}
-              </div>
+                    )
+                  })}
+                </React.Fragment>
+              ))}
             </div>
           </div>
 
-          {/* Legend */}
+          {/* Legend — bottom-left: Loss / No trades / Profit.
+              Bottom-right: green/red day counts + total P&L. */}
           <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-[2px] bg-rose-500/40" />
+              <span
+                className="h-3 w-3 rounded-[2px]"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--loss) 40%, transparent)',
+                }}
+              />
               Loss
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-[2px] bg-muted/30" />
+              <span
+                className="h-3 w-3 rounded-[2px]"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--border) 55%, transparent)',
+                }}
+              />
               No trades
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-[2px] bg-emerald-500/40" />
+              <span
+                className="h-3 w-3 rounded-[2px]"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--win) 40%, transparent)',
+                }}
+              />
               Profit
             </span>
             <span className="ml-auto flex items-center gap-2">
-              <TrendingUp className="h-3 w-3 text-emerald-500" />
+              <TrendingUp className="h-3 w-3 text-[var(--win)]" />
               {greenDays} days
-              <TrendingDown className="h-3 w-3 text-rose-500 ml-2" />
+              <TrendingDown className="ml-2 h-3 w-3 text-[var(--loss)]" />
               {redDays} days
+              <span
+                className={cn(
+                  'ml-2 font-medium',
+                  totalNet >= 0 ? 'text-[var(--win)]' : 'text-[var(--loss)]'
+                )}
+              >
+                {fmtMoney(totalNet)}
+              </span>
             </span>
           </div>
         </CardContent>

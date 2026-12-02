@@ -73,7 +73,8 @@ export function AccountSection() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      <h1 className="mb-6 text-xl font-bold tracking-tight">Account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Account</h1>
+      <div className="mt-2 mb-6 h-px bg-border" />
 
       {/* User profile card */}
       <Card className="mb-6 border-border/60">
@@ -176,6 +177,7 @@ export function AccountSection() {
                     <span className="flex items-center gap-3">
                       <Swatch colors={p.swatch} />
                       <span className="font-medium">{p.label}</span>
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">{p.mode}</span>
                     </span>
                     {palette === p.key && <Check className="h-4 w-4 text-primary" />}
                   </button>
@@ -191,7 +193,7 @@ export function AccountSection() {
         <CardContent className="px-5 py-4">
           <Button
             variant="outline"
-            className="w-full text-rose-500 hover:bg-rose-500/10 hover:text-rose-600"
+            className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={() => signOut()}
           >
             <LogOut className="mr-2 h-4 w-4" />

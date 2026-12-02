@@ -39,7 +39,7 @@ const tooltipStyle = {
   backgroundColor: 'rgba(248, 248, 250, 0.97)',
   border: '1px solid rgba(0, 0, 0, 0.08)',
   borderRadius: '0.5rem',
-  color: '#18181b',
+  color: 'var(--foreground)',
   fontSize: '12px',
   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
 }
@@ -58,15 +58,17 @@ interface Props {
   sharpeLike: number
 }
 
-/** Map an R-multiple bucket midpoint to a color (red→green gradient). */
+/** Map an R-multiple bucket midpoint to a color (red→green gradient).
+ *  Uses CSS color-mix with the --loss/--be/--win tokens so the gradient
+ *  adapts to the active theme. */
 function rBucketColor(mid: number): string {
-  if (mid <= -2.5) return '#dc2626' // -3R and worse — strong red
-  if (mid <= -1.5) return '#f87171' // -2 to -3R — red
-  if (mid <= -0.5) return '#fb923c' // -1 to -2R — orange
-  if (mid <= 0.5) return '#a3a3a3' // -1 to +1R — neutral
-  if (mid <= 1.5) return '#86efac' // 1 to 2R — light green
-  if (mid <= 2.5) return '#22c55e' // 2 to 3R — green
-  return '#15803d' // 3R+ — strong green
+  if (mid <= -2.5) return 'var(--loss)' // -3R and worse — strong red
+  if (mid <= -1.5) return 'color-mix(in srgb, var(--loss) 70%, var(--be))' // -2 to -3R — red
+  if (mid <= -0.5) return 'var(--be)' // -1 to -2R — amber
+  if (mid <= 0.5) return 'var(--muted-foreground)' // -1 to +1R — neutral
+  if (mid <= 1.5) return 'color-mix(in srgb, var(--win) 60%, var(--be))' // 1 to 2R — light green
+  if (mid <= 2.5) return 'var(--win)' // 2 to 3R — green
+  return 'color-mix(in srgb, var(--win) 70%, var(--primary))' // 3R+ — strong green
 }
 
 function MetricRow({

@@ -5,6 +5,7 @@ import { signIn } from '@/lib/use-session'
 import { Logo } from '@/components/logo'
 import { ParticleBackground } from '@/components/particle-background'
 import { ArrowRight, Check, TrendingUp, Loader2, AlertCircle } from 'lucide-react'
+import { buildClientSessionCookie } from '@/lib/cookie-session'
 
 /**
  * Auth page — supports both "login" and "signup" modes.
@@ -68,7 +69,7 @@ export function AuthPage({
           expires: Date.now() + 30 * 24 * 60 * 60 * 1000,
         }
         const sessionB64 = btoa(encodeURIComponent(JSON.stringify(sessionData)))
-        document.cookie = `session=${sessionB64}; path=/; max-age=${30 * 24 * 60 * 60}; SameSite=Lax`
+        document.cookie = buildClientSessionCookie(sessionB64)
       }
 
       // Redirect to dashboard

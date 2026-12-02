@@ -4,7 +4,7 @@ import * as React from 'react'
 import { motion } from 'framer-motion'
 import {
   Trophy, Target, Zap, TrendingUp, Camera, Shield, Flame,
-  Award, Star, Crown, Medal, Rocket, DollarSign, Clock,
+  Award, Star, Crown, Medal, Rocket, DollarSign, Clock, Lock,
 } from 'lucide-react'
 import {
   Card, CardContent, CardDescription, CardHeader, CardTitle,
@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 
 interface Achievement {
   id: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   title: string
   description: string
   unlocked: boolean
@@ -23,15 +23,25 @@ interface Achievement {
   tier: 'bronze' | 'silver' | 'gold' | 'platinum'
 }
 
-const TIER_STYLES = {
-  bronze: { color: 'text-amber-600', bg: 'from-amber-500/10 to-orange-500/10', ring: 'ring-amber-500/20', label: 'Bronze' },
-  silver: { color: 'text-slate-400', bg: 'from-slate-400/10 to-slate-500/10', ring: 'ring-slate-400/20', label: 'Silver' },
-  gold: { color: 'text-yellow-500', bg: 'from-yellow-400/10 to-amber-500/10', ring: 'ring-yellow-400/20', label: 'Gold' },
-  platinum: { color: 'text-cyan-400', bg: 'from-cyan-400/10 to-blue-500/10', ring: 'ring-cyan-400/20', label: 'Platinum' },
+type TierKey = Achievement['tier']
+
+// Static tier styling — uses literal CSS var strings applied via inline `style`
+// so the tier colors render correctly regardless of Tailwind JIT scanning.
+const TIER_STYLES: Record<TierKey, { label: string; color: string; bg: string }> = {
+  bronze: { label: 'Bronze', color: 'var(--tier-bronze)', bg: 'var(--tier-bronze-bg)' },
+  silver: { label: 'Silver', color: 'var(--tier-silver)', bg: 'var(--tier-silver-bg)' },
+  gold: { label: 'Gold', color: 'var(--tier-gold)', bg: 'var(--tier-gold-bg)' },
+  platinum: { label: 'Platinum', color: 'var(--tier-platinum)', bg: 'var(--tier-platinum-bg)' },
 }
+
+type StatusFilter = 'all' | 'unlocked' | 'locked'
+type TierFilter = 'all' | TierKey
 
 export function Achievements({ trades }: { trades: Trade[] }) {
   const stats = computeStats(trades)
+
+  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all')
+  const [tierFilter, setTierFilter] = React.useState<TierFilter>('all')
 
   const achievements: Achievement[] = React.useMemo(() => {
     const totalTrades = trades.length
@@ -89,8 +99,39 @@ export function Achievements({ trades }: { trades: Trade[] }) {
     ]
   }, [trades, stats])
 
-  const unlocked = achievements.filter((a) => a.unlocked)
-  const locked = achievements.filter((a) => !a.unlocked)
+  const unlockedCount = achievements.filter((a) => a.unlocked).length
+  const totalCount = achievements.length
+  const progressPct = totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0
+
+  const filtered = achievements.filter((a) => {
+    if (statusFilter === 'unlocked' && !a.unlocked) return false
+    if (statusFilter === 'locked' && a.unlocked) return false
+    if (tierFilter !== 'all' && a.tier !== tierFilter) return false
+    return true
+  })
+
+  const statusTabs: { key: StatusFilter; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'unlocked', label: 'Unlocked' },
+    { key: 'locked', label: 'Locked' },
+  ]
+
+  const tierTabs: { key: TierFilter; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'bronze', label: 'Bronze' },
+    { key: 'silver', label: 'Silver' },
+    { key: 'gold', label: 'Gold' },
+    { key: 'platinum', label: 'Platinum' },
+  ]
+
+  function pillClasses(active: boolean) {
+    return cn(
+      'rounded-full px-3 py-1 text-xs font-medium transition-colors',
+      active
+        ? 'bg-primary text-primary-foreground'
+        : 'border border-border bg-card text-muted-foreground hover:bg-muted'
+    )
+  }
 
   return (
     <motion.div
@@ -100,83 +141,130 @@ export function Achievements({ trades }: { trades: Trade[] }) {
       transition={{ duration: 0.4 }}
       className="mb-6"
     >
-      <Card className="border-border/60">
+      <Card className="border-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Trophy className="h-4 w-4 text-primary" />
             Achievements
           </CardTitle>
           <CardDescription>
-            {unlocked.length} of {achievements.length} unlocked · {unlocked.length > 0 && 'Keep up the great work!'}
+            {unlockedCount} of {totalCount} unlocked
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Unlocked achievements */}
-          {unlocked.length > 0 && (
-            <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {unlocked.map((a) => {
-                const style = TIER_STYLES[a.tier]
+          {/* Progress bar */}
+          <div className="mb-4">
+            <div className="mb-1.5 flex items-center justify-between text-xs">
+              <span className="font-medium text-foreground">
+                {unlockedCount} of {totalCount} unlocked
+              </span>
+              <span className="tabular-nums text-muted-foreground">{progressPct}%</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{ width: `${progressPct}%`, backgroundColor: 'var(--primary)' }}
+              />
+            </div>
+          </div>
+
+          {/* Filter tabs */}
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              {statusTabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.key)}
+                  className={pillClasses(statusFilter === tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <div className="flex items-center gap-1.5">
+              {tierTabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setTierFilter(tab.key)}
+                  className={pillClasses(tierFilter === tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Card grid */}
+          {filtered.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {filtered.map((a) => {
+                const tierStyle = TIER_STYLES[a.tier]
                 return (
                   <div
                     key={a.id}
                     className={cn(
-                      'flex flex-col items-center rounded-xl border bg-gradient-to-b p-4 text-center ring-1',
-                      style.bg, style.ring,
-                      a.tier === 'gold' && 'ring-2'
+                      'relative flex flex-col items-center overflow-hidden rounded-xl border border-border bg-card p-4 text-center',
+                      !a.unlocked && 'opacity-60'
                     )}
                   >
-                    <a.icon className={cn('mb-2 h-8 w-8', style.color)} />
-                    <div className="text-xs font-semibold text-foreground">{a.title}</div>
-                    <div className="mt-0.5 text-[10px] text-muted-foreground">{a.description}</div>
-                    <div className={cn('mt-2 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase', style.color, 'bg-background/50')}>
-                      {style.label}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {/* Locked achievements (progress) */}
-          {locked.length > 0 && (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {locked.slice(0, 8).map((a) => {
-                const style = TIER_STYLES[a.tier]
-                const progressPct = a.progress ? Math.min(100, (a.progress.current / a.progress.target) * 100) : 0
-                return (
-                  <div
-                    key={a.id}
-                    className="flex items-center gap-3 rounded-lg border border-border/40 bg-muted/10 px-3 py-2.5"
-                  >
-                    <a.icon className="h-5 w-5 flex-shrink-0 text-muted-foreground/40" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-medium text-muted-foreground">{a.title}</span>
-                        <span className="text-[10px] text-muted-foreground/60">{style.label}</span>
-                      </div>
-                      <div className="mt-1 flex items-center gap-2">
-                        <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className={cn('h-full rounded-full', style.color.replace('text', 'bg'))}
-                            style={{ width: `${progressPct}%` }}
+                    {/* Tier tint background overlay for unlocked achievements */}
+                    {a.unlocked && (
+                      <div
+                        className="pointer-events-none absolute inset-0"
+                        style={{ backgroundColor: tierStyle.bg }}
+                      />
+                    )}
+                    {/* Icon */}
+                    <div className="relative z-10 mb-2">
+                      {a.unlocked ? (
+                        <a.icon
+                          className="h-8 w-8"
+                          style={{ color: tierStyle.color }}
+                        />
+                      ) : (
+                        <div className="relative">
+                          <a.icon className="h-8 w-8 text-muted-foreground grayscale" />
+                          <Lock
+                            className="absolute -bottom-1 -right-1 h-4 w-4 text-muted-foreground"
+                            strokeWidth={2.5}
                           />
                         </div>
-                        <span className="text-[10px] text-muted-foreground num">
-                          {a.progress?.current.toFixed(0)}/{a.progress?.target.toFixed(0)}
+                      )}
+                    </div>
+                    {/* Title */}
+                    <div className="relative z-10 text-sm font-semibold text-foreground">
+                      {a.title}
+                    </div>
+                    {/* Description */}
+                    <div className="relative z-10 mt-0.5 text-xs text-muted-foreground">
+                      {a.description}
+                    </div>
+                    {/* Tier badge */}
+                    <div className="relative z-10 mt-3 flex items-center gap-1.5">
+                      <span
+                        className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                        style={{ backgroundColor: tierStyle.bg, color: tierStyle.color }}
+                      >
+                        {tierStyle.label}
+                      </span>
+                      {!a.unlocked && (
+                        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          Locked
                         </span>
-                      </div>
+                      )}
                     </div>
                   </div>
                 )
               })}
             </div>
-          )}
-
-          {unlocked.length === 0 && (
+          ) : (
             <div className="py-8 text-center">
-              <Medal className="mx-auto h-10 w-10 text-muted-foreground/30" />
+              <Medal className="mx-auto h-10 w-10 text-muted-foreground/40" />
               <p className="mt-3 text-sm text-muted-foreground">
-                Log more trades to unlock achievements!
+                No achievements match your filters.
               </p>
             </div>
           )}
