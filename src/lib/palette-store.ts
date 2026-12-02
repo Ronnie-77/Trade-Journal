@@ -4,6 +4,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export type PaletteKey =
+  // light (default — SaaS dashboard style)
+  | 'uxerflow'
   // dark
   | 'fintech-orange'
   | 'lime-glow'
@@ -22,6 +24,14 @@ export interface PaletteOption {
 }
 
 export const PALETTES: PaletteOption[] = [
+  // --- Light (default) ---
+  {
+    key: 'uxerflow',
+    label: 'Uxerflow',
+    swatch: ['#FFFFFF', '#F4470B', '#16A34A'],
+    hasGlow: false,
+    mode: 'light',
+  },
   // --- Dark ---
   {
     key: 'fintech-orange',
@@ -62,14 +72,27 @@ interface PaletteState {
 export const usePaletteStore = create<PaletteState>()(
   persist(
     (set) => ({
-      palette: 'fintech-orange',
+      palette: 'uxerflow',
       setPalette: (palette) => set({ palette }),
     }),
-    { name: 'goldscalp-palette' }
+    {
+      name: 'goldscalp-palette',
+      version: 2,
+      // v1 → v2: the default palette changed from 'fintech-orange' (dark)
+      // to 'uxerflow' (light SaaS dashboard). Migrate anyone still on the
+      // old default to the new one so they see the refreshed design.
+      migrate: (persisted: unknown) => {
+        const s = persisted as { palette?: PaletteKey } | undefined
+        if (s && s.palette === 'fintech-orange') {
+          return { palette: 'uxerflow' as PaletteKey }
+        }
+        return s ?? { palette: 'uxerflow' as PaletteKey }
+      },
+    }
   )
 )
 
 /** Look up a palette option by key. Falls back to fintech-orange (default). */
 export function getPalette(key: PaletteKey): PaletteOption {
-  return PALETTES.find((p) => p.key === key) ?? PALETTES.find((p) => p.key === 'fintech-orange') ?? PALETTES[0]
+  return PALETTES.find((p) => p.key === key) ?? PALETTES.find((p) => p.key === 'uxerflow') ?? PALETTES[0]
 }

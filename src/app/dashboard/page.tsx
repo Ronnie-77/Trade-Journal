@@ -11,7 +11,6 @@ import { WeeklyAnalytics } from '@/components/analytics/weekly-analytics'
 import { useAllTrades } from '@/hooks/use-trades'
 import { useViewStore } from '@/lib/view-store'
 import { usePaletteStore, getPalette } from '@/lib/palette-store'
-import { ParticleBackground } from '@/components/particle-background'
 import { TradeForm } from '@/components/portfolio/trade-form'
 import { useFormStore } from '@/lib/form-store'
 
@@ -66,10 +65,9 @@ export default function DashboardPage() {
   // Each view gets its own scroll container with a unique key so scroll
   // position is independent per tab (switching tabs resets scroll).
   return (
-    <div key="dashboard" className="relative flex h-screen flex-col overflow-hidden sm:pl-[60px]">
+    <div key="dashboard" className="relative flex h-screen flex-col overflow-hidden sm:pl-[230px]">
       <SiteNav />
-      <main className="relative flex-1 overflow-hidden">
-        <ParticleBackground density={50} linkDistance={120} particleOpacity={0.3} lineOpacity={0.2} />
+      <main className="relative flex-1 overflow-hidden bg-background">
         {/* Key forces remount on view change → fresh scroll position per tab */}
         <div key={view + (formOpen ? '-form' : '')} className="absolute inset-0 overflow-y-auto overflow-x-hidden pb-24 sm:pb-0">
           <div className="relative z-10">

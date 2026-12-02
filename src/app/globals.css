@@ -126,77 +126,7 @@
    theme; only the neutrals + accent change.
    ============================================================ */
 
-/* Palette 2: Slate Gold (photo 1) — cool slate + warm gold accent */
-[data-palette="slate-gold"].dark {
-  --background: oklch(0.21 0.013 250);
-  --card: oklch(0.25 0.014 250);
-  --card-foreground: oklch(0.98 0 0);
-  --popover: oklch(0.27 0.015 250);
-  --popover-foreground: oklch(0.98 0 0);
-  --foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.27 0.014 250);
-  --secondary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.24 0.014 250);
-  --muted-foreground: oklch(0.6 0.015 250);
-  --accent: oklch(0.28 0.015 250);
-  --accent-foreground: oklch(0.98 0 0);
-  --border: oklch(0.33 0.014 250 / 60%);
-  --input: oklch(0.33 0.014 250 / 70%);
-  --primary: oklch(0.82 0.16 80);
-  --primary-foreground: oklch(0.16 0.02 80);
-  --ring: oklch(0.82 0.16 80);
-  --gold: oklch(0.82 0.16 80);
-  --gold-soft: oklch(0.4 0.06 80);
-  --chart-1: oklch(0.82 0.16 80);
-  --chart-2: oklch(0.72 0.19 145);
-  --chart-3: oklch(0.63 0.22 27);
-  --chart-4: oklch(0.7 0.15 250);
-  --chart-5: oklch(0.72 0.13 200);
-  --sidebar: oklch(0.22 0.013 250);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.82 0.16 80);
-  --sidebar-primary-foreground: oklch(0.16 0.02 80);
-  --sidebar-accent: oklch(0.25 0.014 250);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.33 0.014 250 / 60%);
-  --sidebar-ring: oklch(0.82 0.16 80);
-}
 
-/* Palette 3: Carbon Orange (photo 2) — near-black + vibrant orange */
-[data-palette="carbon-orange"].dark {
-  --background: oklch(0.12 0.002 250);
-  --card: oklch(0.16 0.004 250);
-  --card-foreground: oklch(0.98 0 0);
-  --popover: oklch(0.19 0.005 250);
-  --popover-foreground: oklch(0.98 0 0);
-  --foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.18 0.004 250);
-  --secondary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.15 0.004 250);
-  --muted-foreground: oklch(0.58 0.012 250);
-  --accent: oklch(0.2 0.005 250);
-  --accent-foreground: oklch(0.98 0 0);
-  --border: oklch(0.22 0.005 250 / 60%);
-  --input: oklch(0.22 0.005 250 / 70%);
-  --primary: oklch(0.68 0.19 45);
-  --primary-foreground: oklch(0.99 0 0);
-  --ring: oklch(0.68 0.19 45);
-  --gold: oklch(0.68 0.19 45);
-  --gold-soft: oklch(0.4 0.06 45);
-  --chart-1: oklch(0.68 0.19 45);
-  --chart-2: oklch(0.63 0.18 145);
-  --chart-3: oklch(0.63 0.22 27);
-  --chart-4: oklch(0.7 0.15 250);
-  --chart-5: oklch(0.72 0.13 200);
-  --sidebar: oklch(0.13 0.003 250);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.68 0.19 45);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.16 0.004 250);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.22 0.005 250 / 60%);
-  --sidebar-ring: oklch(0.68 0.19 45);
-}
 
 /* Palette 4: Lime Glow (photo 3) — near-black + lime accent + ambient glow */
 [data-palette="lime-glow"].dark {
@@ -302,132 +232,114 @@
 }
 
 /* Light 2: Mono Light (photo 2) — off-white + charcoal accent */
-[data-palette="mono-light"] {
-  --background: oklch(0.96 0.004 260);
-  --foreground: oklch(0.2 0.02 270);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 270);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 270);
-  --primary: oklch(0.2 0.004 270);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.004 270);
-  --secondary-foreground: oklch(0.2 0.02 270);
-  --muted: oklch(0.94 0.004 270);
-  --muted-foreground: oklch(0.5 0.015 270);
-  --accent: oklch(0.93 0.004 270);
-  --accent-foreground: oklch(0.2 0.02 270);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.9 0.005 270);
-  --input: oklch(0.9 0.005 270);
-  --ring: oklch(0.2 0.004 270);
-  --gold: oklch(0.65 0.18 45);
-  --gold-soft: oklch(0.9 0.04 45);
-  --chart-1: oklch(0.65 0.18 45);
-  --chart-2: oklch(0.6 0.12 162);
-  --chart-3: oklch(0.63 0.22 27);
-  --chart-4: oklch(0.55 0.2 277);
-  --chart-5: oklch(0.72 0.16 65);
-  --sidebar: oklch(0.97 0.004 260);
-  --sidebar-foreground: oklch(0.2 0.02 270);
-  --sidebar-primary: oklch(0.2 0.004 270);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0.004 270);
-  --sidebar-accent-foreground: oklch(0.2 0.02 270);
-  --sidebar-border: oklch(0.9 0.005 270);
-  --sidebar-ring: oklch(0.2 0.004 270);
-  color-scheme: light;
-}
-[data-palette="mono-light"] body {
-  background-image:
-    radial-gradient(ellipse 50% 45% at 70% 20%, rgba(255, 255, 255, 0.95), transparent 60%),
-    radial-gradient(ellipse 35% 30% at 20% 80%, rgba(99, 102, 241, 0.04), transparent 60%);
-}
 
 /* Light 3: Beige Gold (photo 3) — warm beige + muted gold accent */
-[data-palette="beige-gold"] {
-  --background: oklch(0.92 0.008 80);
-  --foreground: oklch(0.2 0.002 60);
+
+
+
+/* Light 2: Trader Light — clean professional light theme for traders.
+   Off-white bg + teal accent + amber semantic. No clutter, high readability. */
+[data-palette="trader-light"] {
+  --background: oklch(0.98 0.001 220);
+  --foreground: oklch(0.18 0.01 220);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.002 60);
+  --card-foreground: oklch(0.18 0.01 220);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.002 60);
-  --primary: oklch(0.76 0.12 85);
-  --primary-foreground: oklch(0.16 0.02 85);
-  --secondary: oklch(0.9 0.008 80);
-  --secondary-foreground: oklch(0.2 0.002 60);
-  --muted: oklch(0.9 0.008 80);
-  --muted-foreground: oklch(0.5 0.01 60);
-  --accent: oklch(0.9 0.04 85);
-  --accent-foreground: oklch(0.3 0.08 85);
+  --popover-foreground: oklch(0.18 0.01 220);
+  --primary: oklch(0.45 0.12 195);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.002 220);
+  --secondary-foreground: oklch(0.2 0.01 220);
+  --muted: oklch(0.96 0.002 220);
+  --muted-foreground: oklch(0.5 0.008 220);
+  --accent: oklch(0.95 0.02 195);
+  --accent-foreground: oklch(0.25 0.05 195);
   --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.88 0.006 80);
-  --input: oklch(0.88 0.006 80);
-  --ring: oklch(0.76 0.12 85);
-  --gold: oklch(0.76 0.12 85);
-  --gold-soft: oklch(0.9 0.05 85);
-  --chart-1: oklch(0.76 0.12 85);
+  --border: oklch(0.92 0.001 220);
+  --input: oklch(0.92 0.001 220);
+  --ring: oklch(0.45 0.12 195);
+  --gold: oklch(0.45 0.12 195);
+  --gold-soft: oklch(0.93 0.03 195);
+  --chart-1: oklch(0.45 0.12 195);
   --chart-2: oklch(0.6 0.12 162);
   --chart-3: oklch(0.63 0.22 27);
-  --chart-4: oklch(0.72 0.16 45);
-  --chart-5: oklch(0.6 0.15 250);
-  --sidebar: oklch(0.93 0.008 80);
-  --sidebar-foreground: oklch(0.2 0.002 60);
-  --sidebar-primary: oklch(0.76 0.12 85);
-  --sidebar-primary-foreground: oklch(0.16 0.02 85);
-  --sidebar-accent: oklch(0.9 0.04 85);
-  --sidebar-accent-foreground: oklch(0.3 0.08 85);
-  --sidebar-border: oklch(0.88 0.006 80);
-  --sidebar-ring: oklch(0.76 0.12 85);
+  --chart-4: oklch(0.7 0.15 45);
+  --chart-5: oklch(0.55 0.15 250);
+  --sidebar: oklch(0.97 0.001 220);
+  --sidebar-foreground: oklch(0.18 0.01 220);
+  --sidebar-primary: oklch(0.45 0.12 195);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.95 0.02 195);
+  --sidebar-accent-foreground: oklch(0.25 0.05 195);
+  --sidebar-border: oklch(0.92 0.001 220);
+  --sidebar-ring: oklch(0.45 0.12 195);
   color-scheme: light;
 }
-[data-palette="beige-gold"] body {
+[data-palette="trader-light"] body {
   background-image:
-    radial-gradient(ellipse 60% 40% at 50% 8%, rgba(212, 175, 55, 0.1), transparent 60%),
-    radial-gradient(ellipse 40% 30% at 85% 90%, rgba(245, 158, 11, 0.06), transparent 60%);
+    radial-gradient(ellipse 60% 40% at 50% 8%, rgba(15, 118, 110, 0.06), transparent 60%),
+    radial-gradient(ellipse 40% 30% at 85% 90%, rgba(245, 158, 11, 0.04), transparent 60%);
 }
 
-/* Light 4: Rust Light (photo 4) — light gray + burnt orange accent */
-[data-palette="rust-light"] {
-  --background: oklch(0.95 0.004 270);
-  --foreground: oklch(0.2 0.02 270);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 270);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 270);
-  --primary: oklch(0.5 0.16 45);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.93 0.004 270);
-  --secondary-foreground: oklch(0.2 0.02 270);
-  --muted: oklch(0.93 0.004 270);
-  --muted-foreground: oklch(0.5 0.015 270);
-  --accent: oklch(0.93 0.03 45);
-  --accent-foreground: oklch(0.35 0.13 45);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.9 0.005 270);
-  --input: oklch(0.9 0.005 270);
-  --ring: oklch(0.5 0.16 45);
-  --gold: oklch(0.5 0.16 45);
-  --gold-soft: oklch(0.9 0.04 45);
-  --chart-1: oklch(0.5 0.16 45);
-  --chart-2: oklch(0.6 0.12 162);
-  --chart-3: oklch(0.63 0.22 27);
-  --chart-4: oklch(0.62 0.18 250);
-  --chart-5: oklch(0.72 0.16 65);
-  --sidebar: oklch(0.96 0.004 270);
-  --sidebar-foreground: oklch(0.2 0.02 270);
-  --sidebar-primary: oklch(0.5 0.16 45);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0.03 45);
-  --sidebar-accent-foreground: oklch(0.35 0.13 45);
-  --sidebar-border: oklch(0.9 0.005 270);
-  --sidebar-ring: oklch(0.5 0.16 45);
+/* ============================================================
+   UXERFLOW — clean SaaS light theme (reference dashboard photo).
+   White surfaces on a soft light-gray canvas, vivid orange accent,
+   flat 1px borders, minimal shadows. Trading semantic colors:
+   green wins, red losses, amber breakeven.
+   ============================================================ */
+[data-palette="uxerflow"] {
+  --background: #F7F7F8;          /* canvas behind cards */
+  --foreground: #1A1A1E;          /* near-black primary text */
+  --card: #FFFFFF;                /* white card surface */
+  --card-foreground: #1A1A1E;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1A1E;
+  --primary: #F4470B;             /* vivid orange accent */
+  --primary-foreground: #FFFFFF;
+  --secondary: #F7F7F8;
+  --secondary-foreground: #1A1A1E;
+  --muted: #EFF0F2;               /* light gray chip bg */
+  --muted-foreground: #6B6F76;    /* gray secondary text */
+  --accent: #FEF2F2;              /* selected-row tint (pale peach) */
+  --accent-foreground: #1A1A1E;
+  --destructive: #DC2626;
+  --border: #ECECEE;              /* very light gray borders */
+  --input: #EFF0F2;               /* search input bg */
+  --ring: #F4470B;
+  --gold: #F4470B;
+  --gold-soft: #FFF1EB;
+  --chart-1: #F4470B;             /* orange */
+  --chart-2: #16A34A;             /* green */
+  --chart-3: #DC2626;             /* red */
+  --chart-4: #7C3AED;             /* purple */
+  --chart-5: #B45309;             /* amber */
+  --sidebar: #FFFFFF;             /* white sidebar */
+  --sidebar-foreground: #1A1A1E;
+  --sidebar-primary: #F4470B;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F7F7F8;      /* active nav pill bg */
+  --sidebar-accent-foreground: #1A1A1E;
+  --sidebar-border: #ECECEE;
+  --sidebar-ring: #F4470B;
+  --radius: 0.625rem;
   color-scheme: light;
 }
-[data-palette="rust-light"] body {
-  background-image:
-    radial-gradient(ellipse 55% 45% at 70% 20%, rgba(255, 255, 255, 0.85), transparent 60%),
-    radial-gradient(ellipse 40% 30% at 25% 85%, rgba(194, 65, 12, 0.05), transparent 60%);
+
+/* Uxerflow — flat clean canvas, no ambient gradients (matches the
+   reference photo's minimal flat aesthetic). */
+[data-palette="uxerflow"] body {
+  background-image: none;
+}
+
+/* Uxerflow — trading semantic colors override (matches photo's
+   green/red/amber status pills). */
+[data-palette="uxerflow"] .journal {
+  --j-win: #16A34A;
+  --j-loss: #DC2626;
+  --j-be: #B45309;
+  --j-win-bg: #DCFCE7;
+  --j-loss-bg: #FEE2E2;
+  --j-be-bg: #FEF3C7;
 }
 
 @layer base {

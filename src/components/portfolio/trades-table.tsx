@@ -71,14 +71,21 @@ function fmtMoney(n: number): string {
 }
 
 const sideBadge: Record<string, string> = {
-  BUY: 'bg-[var(--j-win-bg)] text-[var(--j-win)] ring-[var(--j-win)]/40',
-  SELL: 'bg-[var(--j-loss-bg)] text-[var(--j-loss)] ring-[var(--j-loss)]/40',
+  BUY: 'bg-[var(--j-win-bg)] text-[var(--j-win)]',
+  SELL: 'bg-[var(--j-loss-bg)] text-[var(--j-loss)]',
 }
 
 const resultBadge: Record<string, string> = {
-  TP: 'bg-[var(--j-win)] text-white',
-  SL: 'bg-[var(--j-loss)] text-white',
-  BE: 'bg-[var(--j-be)] text-white',
+  TP: 'bg-[var(--j-win-bg)] text-[var(--j-win)]',
+  SL: 'bg-[var(--j-loss-bg)] text-[var(--j-loss)]',
+  BE: 'bg-[var(--j-be-bg)] text-[var(--j-be)]',
+}
+
+// Human-readable labels for result codes
+const resultLabel: Record<string, string> = {
+  TP: 'Win',
+  SL: 'Loss',
+  BE: 'Breakeven',
 }
 
 /* ── Comment cell — Tooltip on desktop (hover), Popover on mobile (tap) ── */
@@ -306,11 +313,11 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
+      <div className="overflow-hidden">
         <div className="scroll-gold max-h-[40rem] overflow-auto">
           <Table style={{ tableLayout: 'fixed', width: '100%', minWidth: '700px' }}>
-            <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur">
-              <TableRow className="border-border/60 hover:bg-transparent">
+            <TableHeader className="sticky top-0 z-10 bg-muted/40">
+              <TableRow className="border-border hover:bg-transparent">
                 <SortHeader k="date" label="Date" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[110px]" />
                 <SortHeader k="time" label="Time" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[55px]" />
                 <SortHeader k="instrument" label="Instrument" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px]" />
@@ -344,7 +351,7 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
                   <TableCell>
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold ring-1',
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
                         sideBadge[t.side]
                       )}
                     >
@@ -354,11 +361,11 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
                   <TableCell>
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold',
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
                         resultBadge[t.result]
                       )}
                     >
-                      {t.result}
+                      {resultLabel[t.result] ?? t.result}
                     </span>
                   </TableCell>
                   <TableCell
