@@ -68,7 +68,7 @@ export default function DashboardPage() {
   // position is independent per tab (switching tabs resets scroll).
   return (
     <div key="dashboard" className="relative flex h-screen flex-col overflow-hidden bg-background" style={{ paddingLeft: `var(--sb-pad, 0px)` }}>
-      <style>{`:root{--sb-pad:${sidebarCollapsed ? 72 : 260}px}@media(max-width:639px){:root{--sb-pad:0px}}}`}</style>
+      <style>{`:root{--sb-pad:${sidebarCollapsed ? 72 : 260}px}@media(max-width:639px){:root{--sb-pad:0px}}`}</style>
       <SiteNav />
       <main className="relative flex-1 overflow-hidden bg-background pt-14 sm:pt-0">
         {/* Key forces remount on view change → fresh scroll position per tab */}
