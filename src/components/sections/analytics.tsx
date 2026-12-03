@@ -290,7 +290,7 @@ export function AnalyticsSection() {
                 className="overflow-hidden rounded-xl border border-border"
               >
                 {/* Group title row */}
-                <div className="border-b border-border bg-muted/30 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="border-b border-border bg-muted/50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {group.title}
                 </div>
                 {/* Cells grid — gap-px + bg-border gives 1px vertical dividers
@@ -299,7 +299,7 @@ export function AnalyticsSection() {
                   {group.cells.map((st) => {
                     const Icon = st.icon
                     return (
-                      <div key={st.label} className="bg-muted/20 p-4">
+                      <div key={st.label} className="bg-muted/10 p-4">
                         <div className="flex items-center gap-1.5 text-muted-foreground">
                           <Icon className="h-3.5 w-3.5" />
                           <span className="text-[11px] font-medium uppercase tracking-wide">

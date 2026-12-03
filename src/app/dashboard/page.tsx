@@ -67,8 +67,8 @@ export default function DashboardPage() {
   // Each view gets its own scroll container with a unique key so scroll
   // position is independent per tab (switching tabs resets scroll).
   return (
-    <div key="dashboard" className="relative flex h-screen flex-col overflow-hidden bg-background sm:pt-0" style={{ paddingLeft: `var(--sb-pad, 0px)` }}>
-      <style>{`:root{--sb-pad:${sidebarCollapsed ? 72 : 260}px}@media(max-width:639px){--sb-pad:0px}}`}</style>
+    <div key="dashboard" className="relative flex h-screen flex-col overflow-hidden bg-background" style={{ paddingLeft: `var(--sb-pad, 0px)` }}>
+      <style>{`:root{--sb-pad:${sidebarCollapsed ? 72 : 260}px}@media(max-width:639px){:root{--sb-pad:0px}}}`}</style>
       <SiteNav />
       <main className="relative flex-1 overflow-hidden bg-background pt-14 sm:pt-0">
         {/* Key forces remount on view change → fresh scroll position per tab */}

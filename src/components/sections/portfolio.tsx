@@ -152,12 +152,9 @@ export function PortfolioSection() {
 
   const kpis: KpiCell[] = [
     {
-      label: 'Net P&L',
-      value: stats ? fmtMoney(stats.net) : '–',
-      valueColor: stats ? netValueColor : 'var(--foreground)',
-      trend: stats && stats.net !== 0
-        ? { text: `${netTrendPct}%`, positive: stats.net > 0 }
-        : undefined,
+      label: 'Trades',
+      value: stats ? String(stats.total) : '–',
+      sub: stats && stats.tradingDays > 0 ? `${stats.tradingDays} trading ${stats.tradingDays === 1 ? 'day' : 'days'}` : undefined,
     },
     {
       label: 'Win Rate',
@@ -165,14 +162,17 @@ export function PortfolioSection() {
       sub: stats ? `${stats.wins}W · ${stats.losses}L` : '0W · 0L',
     },
     {
-      label: 'Trades',
-      value: stats ? String(stats.total) : '–',
-      sub: stats && stats.tradingDays > 0 ? `${stats.tradingDays} trading ${stats.tradingDays === 1 ? 'day' : 'days'}` : undefined,
-    },
-    {
       label: 'Profit Factor',
       value: stats && stats.profitFactor > 0 ? stats.profitFactor.toFixed(2) : '–',
       sub: stats && stats.profitFactor > 0 ? (stats.profitFactor >= 1 ? 'profitable' : 'below 1.0') : undefined,
+    },
+    {
+      label: 'Net P&L',
+      value: stats ? fmtMoney(stats.net) : '–',
+      valueColor: stats ? netValueColor : 'var(--foreground)',
+      trend: stats && stats.net !== 0
+        ? { text: `${netTrendPct}%`, positive: stats.net > 0 }
+        : undefined,
     },
   ]
 
@@ -266,8 +266,14 @@ export function PortfolioSection() {
            Hidden when Show Statistics toggle is off. */}
       {showStats && (
         <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {kpis.map((cell) => (
-            <KpiCellCard key={cell.label} cell={cell} />
+          {kpis.map((cell, i) => (
+            <div
+              key={cell.label}
+              className="animate-in fade-in slide-in-from-bottom-3 duration-500"
+              style={{ animationDelay: `${i * 80}ms`, animationFillMode: 'both' }}
+            >
+              <KpiCellCard cell={cell} />
+            </div>
           ))}
         </div>
       )}
