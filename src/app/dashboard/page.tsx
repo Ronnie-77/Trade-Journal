@@ -29,7 +29,6 @@ export default function DashboardPage() {
     }
   }, [view, setView])
 
-  // Clean auth query params from URL after login
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.has('auth') || params.has('error') || params.has('t')) {
@@ -37,7 +36,6 @@ export default function DashboardPage() {
     }
   }, [])
 
-  // Theme management
   React.useEffect(() => {
     const root = document.documentElement
     root.setAttribute('data-palette', palette)
@@ -47,7 +45,6 @@ export default function DashboardPage() {
     root.style.colorScheme = mode
   }, [palette])
 
-  // Redirect to /login if not authenticated
   React.useEffect(() => {
     if (status === 'unauthenticated') {
       window.location.href = '/login'
@@ -62,15 +59,11 @@ export default function DashboardPage() {
     )
   }
 
-  // Logged in → Dashboard (trade entry + analytics)
-  // Each view gets its own scroll container with a unique key so scroll
-  // position is independent per tab (switching tabs resets scroll).
   return (
     <div key="dashboard" className="relative flex h-screen flex-col overflow-hidden bg-background sm:pt-0" style={{ paddingLeft: `var(--sb-pad, 0px)` }}>
       <style>{`:root{--sb-pad:${sidebarCollapsed ? 72 : 260}px}@media(max-width:639px){--sb-pad:0px}}`}</style>
       <SiteNav />
       <main className="relative flex-1 overflow-hidden bg-background pt-14 sm:pt-0">
-        {/* Key forces remount on view change → fresh scroll position per tab */}
         <div key={view + (formOpen ? '-form' : '')} className="absolute inset-0 overflow-y-auto overflow-x-hidden pb-24 sm:pb-0">
           <div className="relative z-10">
           {formOpen && (

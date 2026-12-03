@@ -18,25 +18,13 @@ export default function LoginPage() {
     root.style.colorScheme = mode
   }, [palette])
 
-  // Client-side redirect: if already authenticated, go to dashboard.
-  // (Previously handled by middleware — moved client-side so it works
-  // inside the preview iframe where cookies may not be sent with HTTP
-  // requests but document.cookie is always readable.)
   React.useEffect(() => {
     if (status === 'authenticated' && session) {
       window.location.href = '/dashboard'
     }
   }, [status, session])
 
-  if (status === 'loading') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      </div>
-    )
-  }
-
-  if (status === 'authenticated') {
+  if (status === 'loading' || status === 'authenticated') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -46,11 +34,7 @@ export default function LoginPage() {
 
   return (
     <div key="login" className="animate-page-in-left">
-      <AuthPage
-        mode="login"
-        onSwitchMode={() => window.location.href = '/signup'}
-        onBack={() => window.location.href = '/'}
-      />
+      <AuthPage mode="login" onSwitchMode={() => window.location.href = '/signup'} onBack={() => window.location.href = '/'} />
     </div>
   )
 }

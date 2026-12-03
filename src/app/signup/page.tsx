@@ -18,7 +18,6 @@ export default function SignupPage() {
     root.style.colorScheme = mode
   }, [palette])
 
-  // Client-side redirect: if already authenticated, go to dashboard.
   React.useEffect(() => {
     if (status === 'authenticated' && session) {
       window.location.href = '/dashboard'
@@ -35,11 +34,7 @@ export default function SignupPage() {
 
   return (
     <div key="signup" className="animate-page-in-right">
-      <AuthPage
-        mode="signup"
-        onSwitchMode={() => window.location.href = '/login'}
-        onBack={() => window.location.href = '/'}
-      />
+      <AuthPage mode="signup" onSwitchMode={() => window.location.href = '/login'} onBack={() => window.location.href = '/'} />
     </div>
   )
 }
