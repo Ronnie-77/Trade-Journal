@@ -344,25 +344,26 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
       <div className="overflow-hidden">
         <div className="scroll-gold max-h-[40rem] overflow-auto">
           <Table style={{ tableLayout: 'fixed', width: '100%', minWidth: '780px' }}>
-            <TableHeader className="sticky top-0 z-10 bg-muted/40">
+            <TableHeader className="sticky top-0 z-10 bg-muted/70">
               <TableRow className="border-border hover:bg-transparent">
                 {/* Checkbox header — select all on page */}
-                <TableHead className="w-[40px] pl-4">
+                <TableHead className="w-[40px] pl-4 align-middle">
                   <Checkbox
                     checked={allOnPageSelected ? true : someOnPageSelected ? 'indeterminate' : false}
                     onCheckedChange={toggleSelectAllOnPage}
                     aria-label="Select all on page"
+                    className="border-foreground/30"
                   />
                 </TableHead>
-                <SortHeader k="date" label="Date" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[110px]" />
-                <SortHeader k="time" label="Time" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[55px]" />
-                <SortHeader k="instrument" label="Instrument" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px]" />
-                <SortHeader k="lotSize" label="Lot" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[50px] text-right" />
-                <SortHeader k="side" label="Side" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[60px]" />
-                <SortHeader k="result" label="Result" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px]" />
-                <SortHeader k="amount" label="Amount" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px] text-right" />
-                <TableHead className="w-[100px]">Comment</TableHead>
-                <TableHead className="w-[70px] text-right">Actions</TableHead>
+                <SortHeader k="date" label="Date" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[110px] align-middle" />
+                <SortHeader k="time" label="Time" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[55px] align-middle" />
+                <SortHeader k="instrument" label="Instrument" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px] align-middle" />
+                <SortHeader k="lotSize" label="Lot" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[50px] text-center align-middle" />
+                <SortHeader k="side" label="Side" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[60px] align-middle" />
+                <SortHeader k="result" label="Result" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px] align-middle" />
+                <SortHeader k="amount" label="Amount" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} className="w-[80px] text-center align-middle" />
+                <TableHead className="w-[100px] align-middle">Comment</TableHead>
+                <TableHead className="w-[70px] text-center align-middle">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -377,44 +378,45 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
                     )}
                   >
                     {/* Checkbox cell */}
-                    <TableCell className="pl-4">
+                    <TableCell className="pl-4 align-middle">
                       <Checkbox
                         checked={selected}
                         onCheckedChange={() => toggleSelect(t.id)}
                         aria-label={`Select trade ${t.instrument}`}
+                        className="border-foreground/30"
                       />
                     </TableCell>
-                    <TableCell className="font-mono text-xs">{fmtDate(t.tradeAt)}</TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">{fmtTime(t.tradeAt)}</TableCell>
-                    <TableCell className="text-xs">
+                    <TableCell className="font-mono text-xs align-middle">{fmtDate(t.tradeAt)}</TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground align-middle">{fmtTime(t.tradeAt)}</TableCell>
+                    <TableCell className="text-xs align-middle">
                       {t.instrument ? (
                         <span className="font-medium text-foreground">{t.instrument}</span>
                       ) : (
                         <span className="text-muted-foreground/40">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs text-muted-foreground">
+                    <TableCell className="text-center font-mono text-xs text-muted-foreground align-middle">
                       {t.lotSize != null ? t.lotSize : <span className="text-muted-foreground/40">—</span>}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="align-middle">
                       <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold', sideBadge[t.side])}>
                         {t.side}
                       </span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="align-middle">
                       <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold', resultBadge[t.result])}>
                         {resultLabel[t.result] ?? t.result}
                       </span>
                     </TableCell>
                     <TableCell
                       className={cn(
-                        'text-right font-mono text-sm font-semibold',
+                        'text-center font-mono text-sm font-semibold align-middle',
                         t.amount > 0 ? 'text-[var(--win)]' : t.amount < 0 ? 'text-[var(--loss)]' : 'text-muted-foreground'
                       )}
                     >
                       {fmtMoney(t.amount)}
                     </TableCell>
-                    <TableCell className="overflow-hidden">
+                    <TableCell className="overflow-hidden align-middle">
                       <div className="flex flex-col items-center gap-1">
                         {t.comment ? (
                           <CommentCell comment={t.comment} />
@@ -445,7 +447,7 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-center align-middle">
                       <div className="flex items-center justify-center gap-0.5">
                         <TooltipProvider>
                           <Tooltip>
@@ -508,6 +510,7 @@ export function TradesTable({ trades }: { trades: Trade[] }) {
                 <option key={n} value={n}>{n}</option>
               ))}
             </select>
+            <span className="ml-2 text-foreground">{sorted.length} {sorted.length === 1 ? 'trade' : 'trades'}</span>
           </div>
 
           {/* Center: page numbers */}

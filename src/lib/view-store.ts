@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type ViewKey = 'portfolio' | 'analytics' | 'achievements' | 'weekly' | 'account'
+export type ViewKey = 'portfolio' | 'analytics' | 'achievements' | 'weekly' | 'account' | 'calendar'
 
 interface ViewState {
   view: ViewKey

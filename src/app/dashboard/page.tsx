@@ -6,6 +6,7 @@ import { SiteNav } from '@/components/site-nav'
 import { PortfolioSection } from '@/components/sections/portfolio'
 import { AnalyticsSection } from '@/components/sections/analytics'
 import { AccountSection } from '@/components/sections/account'
+import { CalendarSection } from '@/components/sections/calendar-section'
 import { Achievements } from '@/components/analytics/achievements'
 import { WeeklyAnalytics } from '@/components/analytics/weekly-analytics'
 import { useAllTrades } from '@/hooks/use-trades'
@@ -24,7 +25,7 @@ export default function DashboardPage() {
   const { data: allTrades } = useAllTrades()
 
   React.useEffect(() => {
-    if (view !== 'portfolio' && view !== 'analytics' && view !== 'weekly' && view !== 'achievements' && view !== 'account') {
+    if (view !== 'portfolio' && view !== 'analytics' && view !== 'weekly' && view !== 'achievements' && view !== 'account' && view !== 'calendar') {
       setView('portfolio')
     }
   }, [view, setView])
@@ -74,6 +75,7 @@ export default function DashboardPage() {
             </div>
           )}
           {view === 'analytics' ? <AnalyticsSection /> :
+           view === 'calendar' ? <CalendarSection /> :
            view === 'weekly' ? (
              <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-10">
                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Weekly Analytics</h1>

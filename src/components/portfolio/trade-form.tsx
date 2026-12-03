@@ -81,6 +81,10 @@ export function TradeForm() {
       setAmountError('Enter the amount you made or lost.')
       return
     }
+    if (!values.strategy) {
+      toast({ title: 'Strategy is required', description: 'Select a strategy or indicator for this trade.', variant: 'destructive' })
+      return
+    }
     if (!values.dateStr || !values.timeStr) {
       toast({ title: 'Missing date or time', variant: 'destructive' })
       return

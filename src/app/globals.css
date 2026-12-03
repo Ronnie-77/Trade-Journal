@@ -333,7 +333,7 @@
    green wins, red losses, amber breakeven.
    ============================================================ */
 [data-palette="uxerflow"] {
-  --background: #F7F7F8;          /* canvas behind cards */
+  --background: #FCFCFD;          /* very light white canvas */
   --foreground: #1A1A1E;          /* near-black primary text */
   --card: #FFFFFF;                /* white card surface */
   --card-foreground: #1A1A1E;

@@ -233,11 +233,6 @@ export function AnalyticsSection() {
             <h1 className="text-2xl font-semibold tracking-tight">
               Analytics
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Aggregate performance across every logged trade — totals, win/loss,
-              profit &amp; loss amounts, instrument/strategy/time breakdowns and risk
-              metrics.
-            </p>
           </div>
           {/* Trade Replay button */}
           {trades.length > 0 && (
@@ -330,27 +325,13 @@ export function AnalyticsSection() {
 
           {/* ───────────────────────── Performance ───────────────────────── */}
           <div id="performance" className="scroll-mt-20">
-            {/* Trade Calendar Heatmap */}
-            <div className="mt-6">
-              <CalendarHeatmap trades={trades} />
-            </div>
-
-            {/* AI Insights */}
-            <AIInsights trades={trades} />
-
-            {/* Weekly Analytics */}
-            <WeeklyAnalytics trades={trades} />
-
-            {/* Achievements (in analytics on mobile since no tab) */}
-            <Achievements trades={trades} />
-
-            {/* Equity curve full width */}
+            {/* Equity curve full width — moved above calendar per design */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4 }}
-              className="mb-6"
+              className="mb-6 mt-6"
             >
               <Card className="border-border">
                 <CardHeader>
@@ -645,6 +626,14 @@ export function AnalyticsSection() {
               recoveryFactor={s.recoveryFactor}
               sharpeLike={s.sharpeLike}
             />
+          </div>
+
+          {/* AI Insights */}
+          <AIInsights trades={trades} />
+
+          {/* Trade Calendar Heatmap — moved to bottom per design */}
+          <div className="mt-6">
+            <CalendarHeatmap trades={trades} />
           </div>
 
           {/* Trade Replay Dialog */}
