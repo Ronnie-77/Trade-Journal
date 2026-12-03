@@ -139,7 +139,7 @@ export function CalendarSection() {
           {monthCells.map((cell) => {
             const Icon = cell.icon
             return (
-              <div key={cell.label} className="bg-card p-4">
+              <div key={cell.label} className="bg-muted/20 p-4">
                 <div className="flex items-center gap-1.5">
                   <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-[13px] text-muted-foreground">{cell.label}</span>
@@ -158,7 +158,7 @@ export function CalendarSection() {
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         {/* Calendar card */}
         <Card className="border-border">
-          <CardContent className="flex justify-center p-6">
+          <CardContent className="flex justify-center p-4 sm:p-6">
             <Calendar
               mode="single"
               selected={selected}
@@ -167,7 +167,7 @@ export function CalendarSection() {
               onMonthChange={setDisplayMonth}
               modifiers={{ hasTrade: (d: Date) => tradeDateKeys.has(formatDateKey(d)) }}
               components={{ DayButton: CalendarDayWithDots }}
-              className="scale-110 origin-top"
+              className="[--cell-size:2.75rem] w-full max-w-md"
             />
           </CardContent>
         </Card>
@@ -184,7 +184,7 @@ export function CalendarSection() {
                 {dayCells.map((cell) => {
                   const Icon = cell.icon
                   return (
-                    <div key={cell.label} className="bg-card p-3">
+                    <div key={cell.label} className="bg-muted/20 p-3">
                       <div className="flex items-center gap-1">
                         <Icon className="h-3 w-3 text-muted-foreground" />
                         <span className="text-[11px] text-muted-foreground">{cell.label}</span>

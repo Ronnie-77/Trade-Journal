@@ -3,10 +3,11 @@
 import * as React from 'react'
 import {
   LayoutDashboard, BarChart3, CalendarRange, Trophy, CalendarDays,
-  ChevronsLeft, Menu, X,
+  ChevronsLeft, Menu, X, Sun, Moon,
 } from 'lucide-react'
 import { useViewStore, type ViewKey } from '@/lib/view-store'
 import { useFormStore } from '@/lib/form-store'
+import { usePaletteStore } from '@/lib/palette-store'
 import { Logo } from '@/components/logo'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { cn } from '@/lib/utils'
@@ -87,6 +88,11 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
   const toggleSidebar = useViewStore((s) => s.toggleSidebar)
   const toggleForm = useFormStore((s) => s.toggleForm)
   const formOpen = useFormStore((s) => s.formOpen)
+  const palette = usePaletteStore((s) => s.palette)
+  const setPalette = usePaletteStore((s) => s.setPalette)
+
+  const isDark = palette === 'fintech-orange'
+  const toggleTheme = () => setPalette(isDark ? 'uxerflow' : 'fintech-orange')
 
   const handleNav = (key: ViewKey) => {
     setView(key)
@@ -96,7 +102,8 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
   return (
     <>
       {/* ── Workspace header card ── */}
-      <div className={cn('flex items-center gap-2.5 px-3 pt-4 pb-2', collapsed && 'justify-center px-0')}>
+      <div className={cn('px-2 pt-4 pb-2', collapsed && 'px-0 flex justify-center')}>
+        <div className={cn('flex items-center gap-2.5', !collapsed && 'px-3')}>
         {/* Logo tile — uses sidebar-foreground for bg (dark in light, light in dark)
             and overrides --foreground to --background so the Logo arrow contrasts. */}
         <div
@@ -123,13 +130,12 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
             <ChevronsLeft className="h-4 w-4" />
           </button>
         )}
+        </div>
       </div>
-
-      {/* ── Search removed from sidebar per design update ── */}
 
       {/* ── MAIN MENU label ── */}
       {!collapsed && (
-        <div className="px-4 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="px-5 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           Main Menu
         </div>
       )}
@@ -185,6 +191,22 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
 
       {/* ── Spacer pushes profile to bottom ── */}
       <div className="flex-1" />
+
+      {/* ── Theme toggle (Light/Dark) ── */}
+      <div className={cn('px-2 pb-1', collapsed && 'flex justify-center')}>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className={cn(
+            'flex items-center gap-2.5 rounded-lg text-sm font-medium transition-colors',
+            collapsed ? 'h-10 w-9 justify-center text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground' : 'h-9 px-3 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground'
+          )}
+          title={collapsed ? (isDark ? 'Switch to Light' : 'Switch to Dark') : undefined}
+        >
+          {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          {!collapsed && <span>{isDark ? 'Light' : 'Dark'}</span>}
+        </button>
+      </div>
 
       {/* ── Profile card at bottom ── */}
       <div className={cn('border-t border-sidebar-border p-2', collapsed && 'flex justify-center')}>

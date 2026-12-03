@@ -30,7 +30,7 @@ interface KpiCell {
 
 function KpiCellCard({ cell }: { cell: KpiCell }) {
   return (
-    <div className="bg-card p-4 sm:p-5">
+    <div className="bg-muted/20 p-4 sm:p-5">
       <div className="flex items-center gap-1">
         <span className="text-[13px] text-muted-foreground">{cell.label}</span>
         <Info className="h-3 w-3 text-muted-foreground/70" />

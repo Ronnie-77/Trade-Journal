@@ -299,7 +299,7 @@ export function AnalyticsSection() {
                   {group.cells.map((st) => {
                     const Icon = st.icon
                     return (
-                      <div key={st.label} className="bg-card p-4">
+                      <div key={st.label} className="bg-muted/20 p-4">
                         <div className="flex items-center gap-1.5 text-muted-foreground">
                           <Icon className="h-3.5 w-3.5" />
                           <span className="text-[11px] font-medium uppercase tracking-wide">
