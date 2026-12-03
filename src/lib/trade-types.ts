@@ -69,7 +69,10 @@ export const STRATEGY_OPTIONS = [
   'Reversal',
   'News',
   'Range',
-  'Scalp Indicator',
+  'RSI Cross',
+  'EMA Rejection',
+  'EMA and VWAP Cross',
+  'No Strategy',
 ] as const
 
 export const RULE_FOLLOWED_OPTIONS = [

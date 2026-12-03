@@ -4,14 +4,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export type PaletteKey =
-  // light (default — SaaS dashboard style)
-  | 'uxerflow'
-  // dark
-  | 'fintech-orange'
-  | 'lime-glow'
-  // light
-  | 'coral-light'
-  | 'trader-light'
+  | 'uxerflow'        // light (default)
+  | 'fintech-orange'  // dark
 
 export type PaletteMode = 'dark' | 'light'
 
@@ -24,7 +18,6 @@ export interface PaletteOption {
 }
 
 export const PALETTES: PaletteOption[] = [
-  // --- Light (default) ---
   {
     key: 'uxerflow',
     label: 'Uxerflow',
@@ -32,35 +25,12 @@ export const PALETTES: PaletteOption[] = [
     hasGlow: false,
     mode: 'light',
   },
-  // --- Dark ---
   {
     key: 'fintech-orange',
     label: 'Fintech Orange',
     swatch: ['#1E2126', '#FF7A2D', '#22C55E'],
     hasGlow: false,
     mode: 'dark',
-  },
-  {
-    key: 'lime-glow',
-    label: 'Lime Glow',
-    swatch: ['#0A0B0D', '#84CC16', '#22C55E'],
-    hasGlow: true,
-    mode: 'dark',
-  },
-  // --- Light ---
-  {
-    key: 'coral-light',
-    label: 'Coral Light',
-    swatch: ['#F5F5F7', '#F05238', '#10B981'],
-    hasGlow: true,
-    mode: 'light',
-  },
-  {
-    key: 'trader-light',
-    label: 'Trader Light',
-    swatch: ['#FAFBFC', '#0F766E', '#F59E0B'],
-    hasGlow: false,
-    mode: 'light',
   },
 ]
 
@@ -77,22 +47,21 @@ export const usePaletteStore = create<PaletteState>()(
     }),
     {
       name: 'goldscalp-palette',
-      version: 2,
-      // v1 → v2: the default palette changed from 'fintech-orange' (dark)
-      // to 'uxerflow' (light SaaS dashboard). Migrate anyone still on the
-      // old default to the new one so they see the refreshed design.
+      version: 3,
+      // v3: only Uxerflow + Fintech Orange remain. Migrate anyone on a
+      // removed theme to the closest match (light→uxerflow, dark→fintech-orange).
       migrate: (persisted: unknown) => {
-        const s = persisted as { palette?: PaletteKey } | undefined
-        if (s && s.palette === 'fintech-orange') {
-          return { palette: 'uxerflow' as PaletteKey }
-        }
-        return s ?? { palette: 'uxerflow' as PaletteKey }
+        const s = persisted as { palette?: string } | undefined
+        const k = s?.palette
+        if (k === 'fintech-orange') return { palette: 'fintech-orange' as PaletteKey }
+        // lime-glow (dark) → fintech-orange; coral-light/trader-light (light) → uxerflow
+        return { palette: 'uxerflow' as PaletteKey }
       },
     }
   )
 )
 
-/** Look up a palette option by key. Falls back to fintech-orange (default). */
+/** Look up a palette option by key. Falls back to uxerflow. */
 export function getPalette(key: PaletteKey): PaletteOption {
   return PALETTES.find((p) => p.key === key) ?? PALETTES.find((p) => p.key === 'uxerflow') ?? PALETTES[0]
 }
