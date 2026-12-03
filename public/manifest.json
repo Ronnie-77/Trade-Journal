@@ -7,17 +7,7 @@
   "background_color": "#0f1115",
   "theme_color": "#ff9d2e",
   "icons": [
-    {
-      "src": "/apple-icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/apple-icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/apple-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
