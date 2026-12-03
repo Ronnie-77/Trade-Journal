@@ -71,4 +71,3 @@ export function buildClientSessionCookie(sessionB64: string): string {
   ]
   return attrs.join('; ')
 }
-

@@ -36,6 +36,6 @@ export function ThemePaletteManager() {
  * from localStorage, preventing a flash of the wrong theme.
  */
 export function PaletteScript() {
-  const code = `(function(){try{var raw=localStorage.getItem('goldscalp-palette');var p=raw?JSON.parse(raw):null;var k=(p&&p.state&&p.state.palette)||'uxerflow';var MODES={'uxerflow':'light','fintech-orange':'dark','lime-glow':'dark','coral-light':'light','trader-light':'light'};var m=MODES[k]||'light';var r=document.documentElement;r.setAttribute('data-palette',k);if(m==='dark'){r.classList.add('dark');}else{r.classList.remove('dark');}r.style.colorScheme=m;}catch(e){document.documentElement.setAttribute('data-palette','uxerflow');document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}})();`
+  const code = `(function(){try{var raw=localStorage.getItem('goldscalp-palette');var p=raw?JSON.parse(raw):null;var k=(p&&p.state&&p.state.palette)||'uxerflow';var MODES={'uxerflow':'light','fintech-orange':'dark'};var m=MODES[k]||'light';var r=document.documentElement;r.setAttribute('data-palette',k);if(m==='dark'){r.classList.add('dark');}else{r.classList.remove('dark');}r.style.colorScheme=m;}catch(e){document.documentElement.setAttribute('data-palette','uxerflow');document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}})();`
   return <script dangerouslySetInnerHTML={{ __html: code }} />
 }
